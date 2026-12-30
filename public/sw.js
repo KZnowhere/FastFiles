@@ -1,4 +1,4 @@
-const CACHE_NAME = "fastfiles-shell-v0.3.1";
+const CACHE_NAME = "fastfiles-shell-v0.3.2";
 const APP_SHELL = ["/", "/qr", "/tools/image-convert", "/tools/watermark", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

@@ -33,7 +33,7 @@ function QueueThumbnail({ item }: { item: FileQueueItem }) {
   }
 
   const kindClass = item.kind === "pdf" ? "queue-type-pdf" : item.kind === "html" ? "queue-type-html" : "";
-  const label = item.kind === "pdf" ? "PDF" : item.kind === "image" ? "IMG" : item.kind === "html" ? "HTML" : "?";
+  const label = item.kind === "pdf" ? "PDF" : item.kind === "image" ? "IMG" : item.kind === "html" ? "HTML" : item.kind === "docx" ? "DOCX" : "?";
 
   return <div className={`queue-type ${kindClass}`}>{label}</div>;
 }
@@ -81,7 +81,7 @@ export default function FileQueue({
     add: "Add files",
     clear: "Clear all",
     total: "total",
-    files: "files",
+    files: summary.count === 1 ? "file" : "files",
     pdf: "PDF",
     images: "images",
     html: "HTML",
@@ -95,13 +95,28 @@ export default function FileQueue({
     moveDown: "Move down",
   };
 
+  const previews = items.filter((item) => item.kind === "image" && item.status !== "error").slice(0, 3);
+  const counts = [
+    [summary.pdfCount, t.pdf],
+    [summary.imageCount, summary.imageCount === 1 && language === "en" ? "image" : t.images],
+    [summary.htmlCount, t.html],
+    [summary.docxCount, t.word],
+  ].filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
+
   return (
     <div className="file-queue" data-testid="file-queue">
       <div className="queue-head">
-        <div>
-          <span className="section-kicker">{t.title}</span>
-          <strong>{summary.count} {t.files} · {formatBytes(summary.totalSize)} {t.total}</strong>
-          <small>{summary.pdfCount} {t.pdf} · {summary.imageCount} {t.images} · {summary.htmlCount} {t.html} · {summary.docxCount} {t.word}{summary.errorCount ? ` · ${summary.errorCount} ${t.error}` : ""}</small>
+        <div className="queue-summary">
+          {previews.length > 0 && (
+            <div className="queue-collection" aria-hidden="true">
+              {previews.map((item) => <span className="dropzone-thumb" key={item.id}><QueueThumbnail item={item} /></span>)}
+            </div>
+          )}
+          <div>
+            <span className="section-kicker">{t.title}</span>
+            <strong>{summary.count} {t.files} · {formatBytes(summary.totalSize)} {t.total}</strong>
+            <small>{counts}{summary.errorCount ? `${counts ? " · " : ""}${summary.errorCount} ${t.error}` : ""}</small>
+          </div>
         </div>
         <div className="queue-actions">
           <button className="secondary-button compact" onClick={onAdd}>+ {t.add}</button>
@@ -120,6 +135,8 @@ export default function FileQueue({
               className={`queue-row status-${item.status}${pos ? ` drag-over-${pos}` : ""}${isCurrentDrag ? " is-dragging" : ""}`}
               key={item.id}
               onDragOver={(event) => {
+                // Only intercept internal reorders. External files go to the page drop handler.
+                if (dragIndex.current < 0) return;
                 event.preventDefault();
                 event.stopPropagation();
                 if (event.dataTransfer) {
@@ -138,6 +155,7 @@ export default function FileQueue({
                 }
               }}
               onDrop={(event) => {
+                if (dragIndex.current < 0) return;
                 event.preventDefault();
                 event.stopPropagation();
                 const from = dragIndex.current;
@@ -215,7 +233,7 @@ export default function FileQueue({
               <QueueThumbnail item={item} />
               <div className="queue-file-copy">
                 <strong title={item.file.name}>{item.file.name}</strong>
-                <span>{formatBytes(item.file.size)}{item.pageCount ? ` · ${item.pageCount} ${language === "th" ? "หน้า" : "pages"}` : ""}{item.width && item.height ? ` · ${item.width}×${item.height}` : ""}</span>
+                <span>{formatBytes(item.file.size)}{item.pageCount ? ` · ${item.pageCount} ${language === "th" ? "หน้า" : item.pageCount === 1 ? "page" : "pages"}` : ""}{item.width && item.height ? ` · ${item.width}×${item.height}` : ""}</span>
                 {item.message && <small>{fileIssueMessage(item.message, language)}</small>}
               </div>
               <span className={`queue-status ${item.status}`}>{item.status === "checking" ? t.checking : item.status === "error" ? t.error : item.status === "warning" ? t.warning : t.ready}</span>

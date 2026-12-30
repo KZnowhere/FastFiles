@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 123" fill="none">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff"/><stop offset=".75" stop-color="#f6faff"/><stop offset="1" stop-color="#dfe9fc"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".2" y2="1">
+      <stop stop-color="#72bcff"/><stop offset=".68" stop-color="#d7efff"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".2" y2="1">
+      <stop stop-color="#ffea94"/><stop offset="1" stop-color="#ffb549"/>
+    </linearGradient>
+    <linearGradient id="back" x2=".25" y2="1">
+      <stop stop-color="#87b5ff"/><stop offset="1" stop-color="#2463dc"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".8" y2=".9">
+      <stop stop-color="#656fff"/><stop offset=".58" stop-color="#3658e9"/><stop offset="1" stop-color="#2544b8"/>
+    </linearGradient>
+    <clipPath id="crop">
+      <rect x="12" y="12" width="118" height="93" rx="9"/>
+    </clipPath>
+  </defs>
+  <rect x="3" y="7" width="136" height="111" rx="17" fill="#c0d0ed"/>
+  <rect x="3" y="3" width="136" height="111" rx="17" fill="url(#frame)" stroke="#fff" stroke-width="2"/>
+  <g clip-path="url(#crop)">
+    <rect x="12" y="12" width="118" height="93" fill="url(#sky)"/>
+    <circle cx="100" cy="38" r="15" fill="url(#sun)" stroke="#ffe8a0" stroke-width="1.4"/>
+    <path d="M2 86L43 47Q51 39 59 47L114 100L84 118H0Z" fill="url(#back)"/>
+    <path d="M44 109L88 71Q98 62 108 70L136 92V111Z" fill="#5295ff"/>
+    <path d="M3 74Q22 56 35 67L88 112H0Z" fill="url(#front)"/>
+    <path d="M39 111L77 82Q85 76 95 80L141 104V115Z" fill="url(#front)"/>
+    <rect x="12" y="12" width="118" height="93" rx="9" stroke="#1d4a9a" stroke-opacity=".15" stroke-width="2"/>
+  </g>
+</svg>

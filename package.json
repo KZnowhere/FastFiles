@@ -15,10 +15,13 @@
     "quality": "npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e && npm run test:visual"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource-variable/noto-sans-thai": "^6.0.0",
     "docx-preview": "0.3.7",
     "dompurify": "^3.4.16",
     "html2canvas": "^1.4.1",
     "jszip": "^3.10.1",
+    "lucide-react": "^1.97.0",
     "next": "^15.5.4",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "4.10.38",

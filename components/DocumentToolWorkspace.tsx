@@ -5,7 +5,7 @@ import type { ToolDefinition } from "@/lib/tools";
 import { formatBytes } from "@/lib/download";
 import ResultCenter, { type WorkspaceResult } from "./ResultCenter";
 import PdfPreview from "./PdfPreview";
-import NavigationMenu from "./NavigationMenu";
+import WorkspaceHeader from "./WorkspaceHeader";
 import {
   analyzeDocx,
   analyzePdfForWord,
@@ -25,7 +25,6 @@ type Props = {
   onBack: () => void;
   onReset: () => void;
   onToggleLanguage: () => void;
-  onSelectTool?: (tool: ToolDefinition) => void;
 };
 
 type ProgressState = {
@@ -74,7 +73,6 @@ export default function DocumentToolWorkspace({
   onBack,
   onReset,
   onToggleLanguage,
-  onSelectTool,
 }: Props) {
   const file = files[0];
   const [analysis, setAnalysis] = useState<AnalysisState>(null);
@@ -215,32 +213,11 @@ export default function DocumentToolWorkspace({
     }
   };
 
-  const title = language === "th" ? tool.thai : tool.label;
 
   return (
     <section className="workspace-shell" data-job-status={busy ? "processing" : result ? "success" : error ? "failed" : "ready"}>
-      <header className="workspace-head">
-        <div style={{ justifySelf: "start", display: "flex", alignItems: "center", gap: 8 }}>
-          <div className="mobile-only">
-            <NavigationMenu variant="mobile" language={language} onSelectTool={onSelectTool} />
-          </div>
-          <button
-            className="text-button workspace-back-tools"
-            onClick={onBack}
-            disabled={busy}
-            aria-label={language === "th" ? "เครื่องมือ" : "Tools"}
-          >
-            ← {language === "th" ? "เครื่องมือ" : "TOOLS"}
-          </button>
-        </div>
-        <div><span className="eyebrow">FASTFILES / {tool.short}</span><h1>{title}</h1></div>
-        <div className="workspace-head-actions">
-          <button className="chip-button workspace-language" onClick={onToggleLanguage} disabled={busy} aria-label={language === "en" ? "Switch to Thai" : "Switch to English"}>
-            {language === "en" ? "TH" : "EN"}
-          </button>
-          <button className="text-button" onClick={onReset} disabled={busy}>{language === "th" ? "ไฟล์ใหม่" : "NEW FILES"}</button>
-        </div>
-      </header>
+      <WorkspaceHeader tool={tool} language={language} busy={busy}
+        onBack={onBack} onReset={onReset} onToggleLanguage={onToggleLanguage} />
 
       <div className="workspace-grid" data-testid={isWordToPdf ? "word-to-pdf-workspace" : "pdf-to-word-workspace"}>
         {isWordToPdf ? (

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 116" fill="none">
+  <defs>
+    <linearGradient id="paper" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#fcfdff"/><stop offset="1" stop-color="#e3ebff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="1" y1=".05" x2=".25" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#c6d5ef"/>
+    </linearGradient>
+    <linearGradient id="badge" x2=".4" y2="1">
+      <stop stop-color="#ff8680"/><stop offset=".22" stop-color="#ff635f"/><stop offset="1" stop-color="#fa4049"/>
+    </linearGradient>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="210%">
+      <feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#234985" flood-opacity=".21"/>
+    </filter>
+    <path id="shape" d="M14 16Q14 3 27 3H68L98 33V97Q98 110 85 110H27Q14 110 14 97Z"/>
+  </defs>
+  <use href="#shape" y="3" fill="#cbd8f2"/>
+  <use href="#shape" fill="url(#paper)" stroke="#fff" stroke-width="2"/>
+  <path d="M68 3V23Q68 33 78 33H98Z" fill="url(#fold)" filter="url(#lift)"/>
+  <g stroke="#d1dbeb" stroke-width="5.5" stroke-linecap="round">
+    <path d="M30 30H51M30 44H78M30 58H68"/>
+  </g>
+  <rect x="3" y="69" width="73" height="33" rx="7" fill="#d83343" filter="url(#lift)"/>
+  <rect x="3" y="67" width="73" height="33" rx="7" fill="url(#badge)"/>
+  <g stroke="white" stroke-width="3.8" stroke-linejoin="round">
+    <path d="M17 92V76H23A4.6 4.6 0 0 1 23 85H17M34 76H39C49 76 49 91 39 91H34ZM53 93V76H64M53 83H62"/>
+  </g>
+</svg>
