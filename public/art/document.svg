@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+  <defs>
+    <linearGradient id="page" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset=".46" stop-color="#fbfcff"/><stop offset="1" stop-color="#dbe6ff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="1" y1="0" x2="0" y2="1">
+      <stop stop-color="#fbfdff"/><stop offset="1" stop-color="#a9c7f9"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".2" x2=".58" y2="1">
+      <stop stop-color="#65a6ff"/><stop offset=".38" stop-color="#3983ff"/><stop offset="1" stop-color="#1655e6"/>
+    </linearGradient>
+    <filter id="shadow" x="-35%" y="-30%" width="180%" height="200%">
+      <feDropShadow dy="4" stdDeviation="3" flood-color="#164098" flood-opacity=".28"/>
+    </filter>
+    <path id="file" d="M17 15Q17 3 29 3H68L94 29V91Q94 103 82 103H29Q17 103 17 91Z"/>
+  </defs>
+  <use href="#file" y="3" fill="#bccdec"/>
+  <use href="#file" fill="url(#page)" stroke="white" stroke-width="2"/>
+  <path d="M68 3V19Q68 29 78 29H94Z" fill="url(#fold)" filter="url(#shadow)"/>
+  <path d="M32 26H53M32 40H78M32 54H78M32 68H78M32 82H68" fill="none" stroke="#98bdff" stroke-width="5.8" stroke-linecap="round"/>
+  <rect x="2" y="43" width="51" height="50" rx="10" fill="#1548be" filter="url(#shadow)"/>
+  <rect x="2" y="41" width="51" height="50" rx="10" fill="url(#ink)"/>
+  <path d="M10 54L16.9 79H23L27.6 63L32 79H38L45 54H38.6L34.8 71.5L30.3 54H25L20 71.5L16.5 54Z" fill="white"/>
+</svg>

@@ -4,6 +4,16 @@
 
 FastFiles is a privacy-focused, local-first document, PDF, image and QR utility built with Next.js and TypeScript. File tools validate what the browser can read and reveal compatible actions; QR codes can be generated immediately without uploading a file.
 
+## Finding a tool
+
+- Drop files on the home page, browse your device, or paste files from the clipboard. The queue shows compatible actions for the selection.
+- Browse all 19 tools by category. Open a tool first to see which formats it accepts.
+- Press **Ctrl+K** or **⌘K** on the home page to search by name or task in English or Thai. Press **Enter** to open the first result or **Escape** to clear the search.
+- Use the star on a tool to add it to Favorites. Switch between grid and list views from the toolbar.
+- Language, theme, favorites, and view mode are saved as browser preferences. File contents, file names, and search terms are excluded from those preferences.
+
+The interface uses locally bundled DM Sans and Noto Sans Thai, Lucide icons, and original SVG file illustrations. Light and dark modes can follow the system setting or be selected from the header.
+
 ## FastFiles v0.3.0 — Editing Experience & Product Quality
 
 FastFiles v0.3.0 turns the existing local-first tools into a more complete browser productivity workspace without adding accounts, databases, permanent file storage, or unnecessary uploads.
@@ -221,7 +231,10 @@ npm run test:e2e
 ## Architecture
 
 - `app/` — Next.js App Router shell and dedicated tool routes
-- `components/FastFilesApp.tsx` — landing, File Intake V2, discovery and theme/language state
+- `components/FastFilesApp.tsx` — home page, file intake, and compatible actions
+- `components/ToolCatalog.tsx` — category filters, bilingual search, favorites, and view mode
+- `components/DropSurface.tsx` — shared file picker for home and dedicated tool routes
+- `components/usePreferences.ts` — browser preferences and language/theme synchronization
 - `components/NavigationMenu.tsx` — grouped File/Image/QR dropdown navigation
 - `components/StandaloneToolPage.tsx` — dedicated file/image route intake shell
 - `components/QRGenerator.tsx` — local QR payload building, live preview and PNG/SVG export

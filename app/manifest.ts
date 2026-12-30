@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Private PDF, image, watermark, and QR tools that run in your browser.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f8f6",
-    theme_color: "#111412",
+    background_color: "#f8f9fc",
+    theme_color: "#2356ed",
     orientation: "any",
     icons: [
       { src: "/icons/fastfiles-192.png", sizes: "192x192", type: "image/png" },

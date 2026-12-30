@@ -9,8 +9,8 @@
   background: none;
   border: 0;
   padding: 6px 2px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 560;
   color: var(--muted);
   cursor: pointer;
   transition: color .2s ease;
@@ -45,7 +45,7 @@
 /* === Desktop Mega Menu (full-width bar extending down directly from header) === */
 .megaMenu {
   position: fixed;
-  top: 71px;
+  top: var(--header-height);
   left: 0;
   right: 0;
   z-index: 9999;
@@ -63,7 +63,7 @@
 }
 
 .megaInner {
-  width: min(1320px, calc(100% - 48px));
+  width: min(var(--page-width), 100% - 2 * var(--gutter));
   margin: 0 auto;
   padding: 24px 0 28px;
   display: grid;
@@ -72,27 +72,25 @@
 }
 
 .megaCol { display: grid; align-content: start; min-width: 0; gap: 2px; }
-.megaDescription { margin: 0 10px 14px; color: var(--muted); font-size: 11px; line-height: 1.5; min-height: 48px; }
 .megaLinks { display: grid; align-content: start; gap: 2px; }
 .megaCol:first-child .megaLinks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
 
 .megaTitle {
   margin: 0 0 8px;
   padding: 0 10px 8px;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--accent-ink);
-  letter-spacing: .03em;
-  text-transform: uppercase;
+  letter-spacing: -.02em;
   border-bottom: 1px solid var(--line);
 }
 
 .megaLink {
-  display: block;
-  padding: 7px 10px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px;
   border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 560;
   color: var(--text);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -111,7 +109,7 @@
 /* === Mobile dropdown — full-screen slide down below header === */
 .mobileDropdown {
   position: fixed;
-  top: 70px;
+  top: var(--header-height);
   left: 0;
   right: 0;
   bottom: 0;
@@ -153,11 +151,11 @@
 
 .catLinks { display: grid; gap: 2px; padding: 0 4px 10px; }
 .catLinks a {
-  display: block;
+  display: flex; align-items: center; gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 560;
   color: var(--text);
   text-decoration: none;
   transition: background .12s ease;
@@ -170,3 +168,7 @@
 @media (prefers-reduced-motion: reduce) {
   .megaMenu { animation: none; }
 }
+
+.megaLink :global(.tool-icon), .catLinks :global(.tool-icon) { width: 30px; height: 30px; border-radius: 8px; }
+.megaLink svg, .catLinks svg { width: 17px; height: 17px; }
+.infoLinks { display: flex; gap: 24px; font-size: 14px; font-weight: 570; padding: 20px 8px; color: var(--muted); }

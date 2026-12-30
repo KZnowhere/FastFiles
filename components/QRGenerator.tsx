@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 import { downloadBlob } from "@/lib/download";
+import { ArrowLeft } from "lucide-react";
+import { ToolIcon } from "./ToolCard";
+import { PreferenceControls } from "./SiteHeader";
 import styles from "./QRGenerator.module.css";
 
 type Language = "en" | "th";
@@ -268,23 +271,14 @@ export default function QRGenerator({ language, theme, onBack, onToggleLanguage,
 
   return (
     <main className={styles.shell}>
-      <header className={styles.header}>
-        <button className={styles.back} onClick={onBack}>← {t.back}</button>
-        <div className={styles.titleBlock}><span>FASTFILES / QR</span><h1>{t.title}</h1></div>
-        <div className={styles.headerActions}>
-          <select
-            aria-label="Theme"
-            value={theme}
-            onChange={(event) => {
-              const next = event.target.value as Theme;
-              document.documentElement.dataset.theme = next;
-              onThemeChange(next);
-            }}
-          >
-            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
-          <button onClick={onToggleLanguage} aria-label={language === "en" ? "Switch to Thai" : "Switch to English"}>{language === "en" ? "TH" : "EN"}</button>
+      <header className="workspace-head">
+        <div className="workspace-navigation">
+          <button className="workspace-return" aria-label={t.back} onClick={onBack}>
+            <ArrowLeft size={18} aria-hidden="true" /><span>{language === "th" ? t.back : "Tools"}</span>
+          </button>
         </div>
+        <div className="workspace-title"><ToolIcon id="qr" /><h1>{t.title}</h1></div>
+        <PreferenceControls language={language} theme={theme} setTheme={onThemeChange} toggleLanguage={onToggleLanguage} descriptiveLabel />
       </header>
 
       <section className={styles.intro}>

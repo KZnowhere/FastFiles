@@ -5,14 +5,13 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TOOLS, TOOL_CATEGORIES, type ToolDefinition } from "@/lib/tools";
+import { ToolIcon } from "./ToolCard";
 import styles from "./NavigationMenu.module.css";
 
 type Language = "en" | "th";
 
 type Props = {
   language: Language;
-  onSelectTool?: (tool: ToolDefinition) => void;
-  onOpenQr?: () => void;
   variant?: "desktop" | "mobile";
 };
 
@@ -20,6 +19,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
   const [open, setOpen] = useState(false);
   const [collapsedCats, setCollapsedCats] = useState<Set<string>>(new Set());
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuId = variant === "mobile" ? "fastfiles-tool-menu-mobile" : "fastfiles-tool-menu";
   const pathname = usePathname();
   const qrLabel = language === "th" ? "สร้าง QR Code" : "QR Generator";
 
@@ -29,12 +29,33 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
 
   useEffect(() => {
     if (!open) return;
+    const panel = document.getElementById(menuId);
+    const trigger = rootRef.current?.querySelector("button");
+    const compact = window.matchMedia("(max-width: 980px)");
+    const close = () => setOpen(false);
+    compact.addEventListener("change", close);
+    panel?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true });
     const prevOverflow = document.body.style.overflow;
     if (variant === "mobile") {
       document.body.style.overflow = "hidden";
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") close();
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger?.focus();
+      }
+      if (event.key === "Tab" && panel) {
+        const links = panel.querySelectorAll<HTMLElement>("button, a");
+        if (event.shiftKey && document.activeElement === links[0]) {
+          event.preventDefault();
+          setOpen(false);
+          trigger?.focus();
+        } else if (!event.shiftKey && document.activeElement === links[links.length - 1]) {
+          setOpen(false);
+          trigger?.focus();
+        }
+      }
     };
     const onPointerDown = (event: PointerEvent) => {
       const menu = document.getElementById("fastfiles-tool-menu");
@@ -48,11 +69,12 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
+      compact.removeEventListener("change", close);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, variant]);
+  }, [open, variant, menuId]);
 
   const toggleCat = (key: string) => {
     setCollapsedCats((prev) => {
@@ -80,7 +102,6 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
           return (
             <div key={cat.key} className={styles.megaCol}>
               <h3 className={styles.megaTitle}>{language === "th" ? cat.th : cat.en}</h3>
-              <p className={styles.megaDescription}>{language === "th" ? cat.descriptionTh : cat.descriptionEn}</p>
               <div className={styles.megaLinks}>
                 {catTools.map((tool) => (
                   <Link
@@ -89,7 +110,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
                     className={`${styles.megaLink} ${pathname === `/tools/${tool.id}` ? styles.activeLink : ""}`}
                     onClick={() => setOpen(false)}
                   >
-                    {language === "th" ? tool.thai : tool.label}
+                    <ToolIcon id={tool.id} />{language === "th" ? tool.thai : tool.label}
                   </Link>
                 ))}
                 {cat.key === "general" && (
@@ -99,7 +120,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
                     className={`${styles.megaLink} ${pathname === "/qr" ? styles.activeLink : ""}`}
                     onClick={() => setOpen(false)}
                   >
-                    {qrLabel}
+                    <ToolIcon id="qr" />{qrLabel}
                   </Link>
                 )}
               </div>
@@ -152,7 +173,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
                     className={pathname === `/tools/${tool.id}` ? styles.activeLink : ""}
                     onClick={() => setOpen(false)}
                   >
-                    {language === "th" ? tool.thai : tool.label}
+                    <ToolIcon id={tool.id} />{language === "th" ? tool.thai : tool.label}
                   </Link>
                 ))}
                 {cat.key === "general" && (
@@ -162,7 +183,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
                     className={pathname === "/qr" ? styles.activeLink : ""}
                     onClick={() => setOpen(false)}
                   >
-                    {qrLabel}
+                    <ToolIcon id="qr" />{qrLabel}
                   </Link>
                 )}
               </div>
@@ -170,6 +191,10 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
           </div>
         );
       })}
+      <div className={styles.infoLinks}>
+        <Link href="/#privacy" onClick={() => setOpen(false)}>{language === "th" ? "ความเป็นส่วนตัว" : "Privacy"}</Link>
+        <Link href="/#about" onClick={() => setOpen(false)}>{language === "th" ? "เกี่ยวกับ" : "About"}</Link>
+      </div>
     </div>
   );
 
@@ -181,6 +206,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
           className={styles.menuButton}
           aria-label={language === "th" ? "เปิดเมนูเครื่องมือ" : "Open tools menu"}
           aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
           onClick={() => {
             setOpen((v) => !v);
           }}
@@ -201,6 +227,7 @@ export default function NavigationMenu({ language, variant = "desktop" }: Props)
           className={styles.desktopTrigger}
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
           aria-label={language === "th" ? "เครื่องมือ" : "Tools"}
         >
           {language === "th" ? "เครื่องมือ" : "Tools"}

@@ -7,7 +7,7 @@ import { downloadBlob, downloadZip, formatBytes } from "@/lib/download";
 import ResultCenter, { type WorkspaceResult } from "./ResultCenter";
 import LiveImageWorkspace from "./LiveImageWorkspace";
 import PdfPreview from "./PdfPreview";
-import NavigationMenu from "./NavigationMenu";
+import WorkspaceHeader from "./WorkspaceHeader";
 import HtmlToPdfWorkspace from "./HtmlToPdfWorkspace";
 import PdfToHtmlWorkspace from "./PdfToHtmlWorkspace";
 import ImagesToPdfWorkspace from "./ImagesToPdfWorkspace";
@@ -49,7 +49,6 @@ type Props = {
   onBack: () => void;
   onReset: () => void;
   onToggleLanguage: () => void;
-  onSelectTool?: (tool: ToolDefinition) => void;
 };
 
 type JobStatus = "idle" | "ready" | "processing" | "success" | "partial-success" | "failed" | "cancelled";
@@ -71,7 +70,7 @@ function Progress({ value, language }: { value: ProgressState; language: "en" | 
   );
 }
 
-export default function ToolWorkspace({ tool, files, language, onBack, onReset, onToggleLanguage, onSelectTool }: Props) {
+export default function ToolWorkspace({ tool, files, language, onBack, onReset, onToggleLanguage }: Props) {
   const [progress, setProgress] = useState<ProgressState>(null);
   const [error, setError] = useState("");
   const [result, setResult] = useState<WorkspaceResult | null>(null);
@@ -97,7 +96,6 @@ export default function ToolWorkspace({ tool, files, language, onBack, onReset, 
   };
 
   const update: ProgressUpdater = (label) => (done, total) => setProgress({ label, done, total });
-  const title = language === "th" ? tool.thai : tool.label;
 
   const resultSetter = (next: WorkspaceResult) => {
     setResult(next);
@@ -108,23 +106,8 @@ export default function ToolWorkspace({ tool, files, language, onBack, onReset, 
 
   return (
     <section className="workspace-shell" data-job-status={tool.id === "pdf-n-up" && nUpBusy ? "processing" : status}>
-      <header className="workspace-head">
-        <div style={{ justifySelf: "start", display: "flex", alignItems: "center", gap: 8 }}>
-          <div className="mobile-only">
-            <NavigationMenu variant="mobile" language={language} onSelectTool={onSelectTool} />
-          </div>
-          <button
-            className="text-button workspace-back-tools"
-            onClick={onBack}
-            disabled={busy}
-            aria-label={language === "th" ? "เครื่องมือ" : "Tools"}
-          >
-            ← {language === "th" ? "เครื่องมือ" : "TOOLS"}
-          </button>
-        </div>
-        <div><span className="eyebrow">FASTFILES / {tool.short}</span><h1>{title}</h1></div>
-        <div className="workspace-head-actions"><button className="chip-button workspace-language" onClick={onToggleLanguage} disabled={busy} aria-label={language === "en" ? "Switch to Thai" : "Switch to English"}>{language === "en" ? "TH" : "EN"}</button><button className="text-button" onClick={onReset} disabled={busy}>{language === "th" ? "ไฟล์ใหม่" : "NEW FILES"}</button></div>
-      </header>
+      <WorkspaceHeader tool={tool} language={language} busy={busy}
+        onBack={onBack} onReset={onReset} onToggleLanguage={onToggleLanguage} />
 
       {tool.id === "merge-pdf" && <MergeWorkspace files={files} language={language} run={run} update={update} setResult={resultSetter} busy={busy} />}
       {tool.id === "compress-pdf" && <CompressPdfWorkspace file={files[0]} language={language} run={run} update={update} setResult={resultSetter} busy={busy} />}

@@ -2,51 +2,27 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import FastFilesMark from "./FastFilesMark";
-import NavigationMenu from "./NavigationMenu";
+import { ArrowLeft, Upload } from "lucide-react";
+import { ToolIcon, toolDescription } from "./ToolCard";
+import DropSurface from "./DropSurface";
+import SiteHeader from "./SiteHeader";
+import { usePreferences } from "./usePreferences";
 import ToolWorkspace from "./ToolWorkspace";
 import DocumentToolWorkspace from "./DocumentToolWorkspace";
-import { kindOf, type ToolDefinition } from "@/lib/tools";
+import { kindOf, TOOLS, type ToolDefinition } from "@/lib/tools";
 import { fileIssueMessage, inspectFiles, isExternalFileDrag } from "@/lib/file-intake";
-
-type Language = "en" | "th";
-type Theme = "system" | "light" | "dark";
 
 type Props = { tool: ToolDefinition };
 
 export default function StandaloneToolPage({ tool }: Props) {
-  const [language, setLanguage] = useState<Language>("en");
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "system";
-    return (window.localStorage.getItem("fastfiles-theme") as Theme | null) ?? "system";
-  });
+  const preferences = usePreferences();
+  const { language, toggleLanguage } = preferences;
   const [files, setFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(false);
   const [htmlDraft, setHtmlDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const savedTheme = window.localStorage.getItem("fastfiles-theme") as Theme | null;
-    const savedLanguage = window.localStorage.getItem("fastfiles-language") as Language | null;
-    if (savedTheme && ["system", "light", "dark"].includes(savedTheme)) setTheme(savedTheme);
-    if (savedLanguage && ["en", "th"].includes(savedLanguage)) setLanguage(savedLanguage);
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("fastfiles-theme", theme);
-  }, [theme, ready]);
-
-  useEffect(() => {
-    if (!ready) return;
-    document.documentElement.lang = language;
-    window.localStorage.setItem("fastfiles-language", language);
-  }, [language, ready]);
 
   const acceptsPdf = tool.accepts.includes("pdf");
   const acceptsImage = tool.accepts.includes("image");
@@ -137,15 +113,16 @@ export default function StandaloneToolPage({ tool }: Props) {
         tool={tool}
         files={files}
         language={language}
-        onToggleLanguage={() => setLanguage((value) => (value === "en" ? "th" : "en"))}
+        onToggleLanguage={toggleLanguage}
         onBack={() => setFiles([])}
         onReset={() => setFiles([])}
-        onSelectTool={(t) => { window.location.href = `/tools/${t.id}`; }}
       />
     );
   }
 
-  const title = language === "th" ? tool.thai : tool.label;
+  const related = TOOLS.filter((other) =>
+    other.id !== tool.id && other.accepts.some((kind) => tool.accepts.includes(kind)),
+  ).slice(0, 4);
   const fileHint = acceptsDocx
     ? "DOCX"
     : acceptsHtml ? "HTML · HTM" : acceptsPdf && acceptsImage ? "PDF · JPG · PNG · WEBP · AVIF" : acceptsPdf ? "PDF" : "JPG · PNG · WEBP · AVIF";
@@ -178,62 +155,13 @@ export default function StandaloneToolPage({ tool }: Props) {
         }
       }}
     >
-      <header className="site-header">
-        <div className="header-inner">
-          <div style={{ justifySelf: "start", display: "flex", alignItems: "center", gap: 10 }}>
-            <div className="mobile-only">
-              <NavigationMenu variant="mobile" language={language} />
-            </div>
-            <Link className="brand" href="/" aria-label="FastFiles home"><FastFilesMark /><span>FastFiles</span></Link>
-          </div>
-          <nav><Link href="/">Home</Link><NavigationMenu variant="desktop" language={language} /><Link href="/#privacy">{language === "th" ? "ความเป็นส่วนตัว" : "Privacy"}</Link><Link href="/#about">{language === "th" ? "เกี่ยวกับ" : "About"}</Link></nav>
-          <div className="header-actions">
-            <select
-              aria-label="Theme"
-              value={theme}
-              onChange={(event) => {
-                const next = event.target.value as Theme;
-                document.documentElement.dataset.theme = next;
-                window.localStorage.setItem("fastfiles-theme", next);
-                setTheme(next);
-              }}
-            >
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-            <button className="chip-button" onClick={() => setLanguage((value) => value === "en" ? "th" : "en")}>{language === "en" ? "TH" : "EN"}</button>
-            <button className="top-drop-button" onClick={openPicker} disabled={checking}>{language === "th" ? "เลือกไฟล์" : "Choose files"}<span>+</span></button>
-          </div>
-        </div>
-      </header>
-
+      <SiteHeader {...preferences} />
+      <div className="back-link section-shell">
+        <Link href="/#tools"><ArrowLeft size={16} aria-hidden="true" />{language === "th" ? "เครื่องมือทั้งหมด" : "All tools"}</Link>
+      </div>
       <input ref={inputRef} hidden multiple={Boolean(tool.multiple)} type="file" accept={inputAccept} onChange={(event) => void acceptFiles([...(event.target.files ?? [])])} />
 
-      <section className="hero-section">
-        <div className="hero-wrap">
-          <div className="hero-copy">
-            <div className="product-pill"><span className="live-dot" /> FASTFILES / {tool.short}</div>
-            <h1>{title}</h1>
-            <p className="hero-body">{language === "th" ? "เครื่องมือนี้ทำงานบนอุปกรณ์ของคุณ เลือกไฟล์เพื่อเริ่มใช้งาน" : "This tool runs on your device. Choose files to open the workspace."}</p>
-            <div className="trust-row">
-              <div className="trust-chip"><span><strong>{language === "th" ? "ประมวลผลในเครื่อง" : "Local processing"}</strong><small>{language === "th" ? "ไฟล์ไม่ถูกอัปโหลดโดยไม่จำเป็น" : "No unnecessary file uploads"}</small></span></div>
-              <div className="trust-chip"><span><strong>{language === "th" ? "พร้อมใช้งานทันที" : "Ready when you are"}</strong><small>{language === "th" ? "วางไฟล์หรือเลือกจากอุปกรณ์" : "Drop files or choose from your device"}</small></span></div>
-            </div>
-          </div>
-
-          <button className="drop-surface" onClick={openPicker} data-testid="standalone-tool-dropzone" disabled={checking}>
-            <div className="drop-glow" aria-hidden="true" />
-            <div className="drop-content">
-              <span className="drop-plus">+</span>
-              <strong>{checking ? (language === "th" ? "กำลังตรวจไฟล์…" : "Checking file…") : (language === "th" ? "วางไฟล์ที่นี่" : "Drop files here")}</strong>
-              <span>{checking ? (language === "th" ? "FastFiles กำลังตรวจสอบว่าไฟล์ใช้งานได้" : "FastFiles is validating the selected file") : (language === "th" ? "หรือคลิกเพื่อเลือกไฟล์" : "or click to browse")}</span>
-              <div className="format-pills">{fileHint.split(" · ").map((format) => <small key={format}>{format}</small>)}</div>
-              <span className="browse-link">{language === "th" ? "เลือกไฟล์" : "Browse files"} <b>→</b></span>
-            </div>
-          </button>
-        </div>
-      </section>
+      <DropSurface language={language} onBrowse={openPicker} checking={checking} tool={tool} formats={fileHint} />
 
       {tool.id === "html-to-pdf" && (
         <section className="html-paste-panel" aria-labelledby="html-paste-title">
@@ -258,8 +186,25 @@ export default function StandaloneToolPage({ tool }: Props) {
         </section>
       )}
 
+      {!!related.length && (
+        <section className="section-shell related-tools">
+          <h2>{language === "th" ? "เครื่องมือที่เกี่ยวข้อง" : "Related tools"}</h2>
+          <div className="tool-card-grid">
+            {related.map((item) => (
+              <Link className="tool-card" key={item.id} href={`/tools/${item.id}`}>
+                <ToolIcon id={item.id} />
+                <span className="tool-info">
+                  <strong className="tool-name">{language === "th" ? item.thai : item.label}</strong>
+                  <span className="tool-description">{toolDescription(item.id, language)}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {error && <div className="error-panel" role="alert"><strong>{language === "th" ? "เลือกไฟล์อีกครั้ง" : "Choose files again"}</strong><span>{error}</span></div>}
-      {dragging && <div className="drag-overlay"><strong>{language === "th" ? "วางไฟล์เพื่อเริ่ม" : "Drop to start"}</strong></div>}
+      {dragging && <div className="drag-overlay"><Upload size={48} aria-hidden="true" /><strong>{language === "th" ? "วางไฟล์เพื่อเริ่ม" : "Drop to start"}</strong></div>}
     </main>
   );
 }
