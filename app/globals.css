@@ -265,9 +265,10 @@ html { scroll-padding-top: calc(var(--header-height) + 16px); }
 .control-panel input:not([type="checkbox"]), .control-panel select { width: 100%; }
 .action-card input:focus, .action-card select:focus, .control-panel input:focus, .control-panel select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
 .action-card input[type="range"], .control-panel input[type="range"] { padding: 0; min-height: 24px; accent-color: var(--accent); box-shadow: none; }
-.primary-button, .secondary-button { min-height: 46px; border-radius: 11px; padding: 0 16px; font-size: 13px; font-weight: 750; transition: transform .18s ease, background .18s ease; }
+/* The editor reuses a button for Cancel and Process. Switch its text and background colors together. */
+.primary-button, .secondary-button { min-height: 46px; border-radius: 11px; padding: 0 16px; font-size: 13px; font-weight: 750; transition: transform .18s ease, box-shadow .18s ease; }
 .primary-button { border: 0; background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
-.primary-button:hover { transform: translateY(-1px); background: var(--primary-hover); }
+.primary-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--primary-hover); }
 .secondary-button { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }
 .primary-button.small { min-height: 36px; border-radius: 10px; font-size: 11px; }
 .file-list { margin-top: 18px; display: grid; gap: 8px; }
